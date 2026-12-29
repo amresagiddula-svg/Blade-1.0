@@ -3,48 +3,65 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#090711" />
-  <title>BLADE — AI Chat</title>
+  <meta name="theme-color" content="#080711" />
+  <meta name="description" content="BLADE — персональный ИИ-помощник." />
+  <title>BLADE — AI Workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/style.css" />
 </head>
 <body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
   <main class="shell">
     <aside class="sidebar">
-      <div class="brand"><span class="brand-mark">B</span><span class="blade-word" aria-label="BLADE"><span>B</span><span>L</span><span>A</span><span>D</span><span>E</span></span></div>
-      <button class="new-chat" id="newChat"><span class="mini-icon">＋</span> Новый чат</button>
-      <p class="side-label">ТВОИ ЧАТЫ</p>
-      <div class="history" id="history"><span class="history-empty">История появится здесь</span></div>
-      <div class="sidebar-bottom"><span class="status-dot"></span> BLADE готов к запуску</div>
+      <div class="brand-row">
+        <div class="brand-mark"><span>B</span></div>
+        <div class="brand-copy"><span class="blade-word" aria-label="BLADE"><span>B</span><span>L</span><span>A</span><span>D</span><span>E</span></span><small>INTELLIGENCE SPACE</small></div>
+        <span class="brand-version">1.0</span>
+      </div>
+      <button class="new-chat" id="newChat"><span class="plus">＋</span><span>Новый диалог</span><kbd>⌘ K</kbd></button>
+      <div class="sidebar-section"><span class="section-label">РАБОЧЕЕ ПРОСТРАНСТВО</span>
+        <div class="nav-item active"><span class="nav-icon">◈</span> Чат <span class="nav-active-dot"></span></div>
+        <div class="nav-item"><span class="nav-icon">⌕</span> Поиск и источники <span class="soon">SOON</span></div>
+        <div class="nav-item"><span class="nav-icon">▧</span> Проекты <span class="soon">SOON</span></div>
+      </div>
+      <div class="sidebar-section history-section"><span class="section-label">ПОСЛЕДНИЕ ДИАЛОГИ</span><div class="history" id="history"><span class="history-empty">Твои диалоги появятся здесь</span></div></div>
+      <div class="sidebar-bottom">
+        <div class="developer-card"><div class="developer-avatar">T</div><div><strong>TheNamlessOne</strong><small>Разработчик BLADE</small></div><span class="developer-dot"></span></div>
+        <div class="sidebar-status"><i></i> Система готова</div>
+      </div>
     </aside>
     <section class="main">
-      <header class="topbar"><span class="mobile-brand"><span class="blade-word" aria-label="BLADE"><span>B</span><span>L</span><span>A</span><span>D</span><span>E</span></span></span><span class="model"><span class="model-spark">✦</span> Gemini <span>▾</span></span><button class="profile" title="Профиль" aria-label="Профиль">♙</button></header>
+      <header class="topbar">
+        <div class="mobile-brand"><span class="brand-mark small"><span>B</span></span><span class="blade-word"><span>B</span><span>L</span><span>A</span><span>D</span><span>E</span></span></div>
+        <div class="topbar-right"><div class="model-pill"><span class="model-gem">✦</span><span><b>Gemini</b><small>Модель BLADE</small></span><span class="chevron">⌄</span></div><button class="profile" aria-label="Профиль" title="Профиль">T</button></div>
+      </header>
       <div class="conversation" id="conversation">
         <div class="welcome" id="welcome">
-          <div class="orb"><span></span></div>
-          <p class="eyebrow">ТВОЙ ИИ-ПОМОЩНИК</p>
-          <h1>Привет. Я <em class="blade-word welcome-word" aria-label="BLADE"><span>B</span><span>L</span><span>A</span><span>D</span><span>E</span></em>.</h1>
-          <p class="sub">Чем займёмся сегодня?</p>
+          <div class="welcome-orbit"><div class="orb"><span class="orb-core"></span></div><i class="orbit orbit-a"></i><i class="orbit orbit-b"></i><span class="orbit-star star-a">✦</span><span class="orbit-star star-b">✧</span></div>
+          <div class="eyebrow"><span></span> ТВОЙ ИИ. ТВОИ ИДЕИ. ТВОИ ПРАВИЛА</div>
+          <h1>Думай <span>шире.</span><br/>Создавай с <em class="blade-word welcome-word"><span>B</span><span>L</span><span>A</span><span>D</span><span>E</span></em>.</h1>
+          <p class="welcome-sub">Привет! Я BLADE — твой интеллектуальный помощник.<br/>С чего начнём сегодня?</p>
           <div class="suggestions">
-            <button data-prompt="Помоги написать код на JavaScript"><span>⌘</span> Написать код</button>
-            <button data-prompt="Объясни сложную тему простыми словами"><span>✧</span> Объяснить тему</button>
-            <button data-prompt="Придумай идею для проекта"><span>↗</span> Придумать идею</button>
+            <button data-prompt="Помоги написать код на JavaScript"><span class="suggestion-icon code-icon">⌘</span><span><b>Написать код</b><small>Создать или исправить проект</small></span><span class="suggestion-arrow">↗</span></button>
+            <button data-prompt="Объясни сложную тему простыми словами"><span class="suggestion-icon learn-icon">✧</span><span><b>Изучить тему</b><small>Разобраться в сложном</small></span><span class="suggestion-arrow">↗</span></button>
+            <button data-prompt="Придумай идею для нового проекта"><span class="suggestion-icon idea-icon">⌁</span><span><b>Найти идею</b><small>Вдохновение для проекта</small></span><span class="suggestion-arrow">↗</span></button>
           </div>
         </div>
       </div>
       <section class="voice-panel" id="voicePanel" aria-live="polite" hidden>
         <button class="close-voice" id="closeVoice" aria-label="Закрыть голосовую панель">×</button>
-        <div class="voice-orb"><span></span></div>
-        <div class="wave" aria-label="Анимация звуковой волны">
-          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-        </div>
-        <p class="voice-title">Голосовой режим BLADE</p>
-        <p class="voice-subtitle">Визуальная анимация готова · подключение микрофона будет следующим этапом</p>
+        <div class="voice-orb"><span></span></div><div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <p class="voice-title">Голосовой режим BLADE</p><p class="voice-subtitle">Визуальная анимация готова · подключение микрофона будет следующим этапом</p>
       </section>
-      <form class="composer" id="chatForm">
-        <textarea id="message" rows="1" placeholder="Напиши сообщение BLADE..." aria-label="Сообщение"></textarea>
-        <div class="composer-bottom"><span class="hint">BLADE может ошибаться — проверяй важную информацию.</span><div class="composer-actions"><button class="voice-button" type="button" id="voiceButton" aria-label="Открыть голосовой режим" title="Голосовой режим"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3m-4 0h8"></path></svg></button><button class="send" type="submit" aria-label="Отправить" title="Отправить"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"></path></svg></button></div></div>
-      </form>
-      <p class="footer-note">BLADE · ТВОЁ ПРОСТРАНСТВО ДЛЯ ИДЕЙ</p>
+      <div class="composer-wrap">
+        <form class="composer" id="chatForm">
+          <textarea id="message" rows="1" placeholder="Спроси о чём угодно..." aria-label="Сообщение"></textarea>
+          <div class="composer-bottom"><div class="composer-tools"><span class="composer-brand-dot"></span><span>BLADE AI</span><span class="composer-divider"></span><span class="composer-hint">Enter для отправки</span></div><div class="composer-actions"><button class="voice-button" type="button" id="voiceButton" aria-label="Открыть голосовой режим" title="Голосовой режим"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3m-4 0h8"></path></svg></button><button class="send" type="submit" aria-label="Отправить" title="Отправить"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"></path></svg></button></div></div>
+        </form>
+        <p class="footer-note">BLADE МОЖЕТ ОШИБАТЬСЯ · ПРОВЕРЯЙ ВАЖНУЮ ИНФОРМАЦИЮ</p>
+      </div>
     </section>
   </main>
   <script src="/app.js"></script>
