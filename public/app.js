@@ -10,21 +10,55 @@ const backdrop = document.querySelector("#sidebarBackdrop");
 let messages = [];
 let busy = false;
 
-function addMessage(text, kind, sources = []) {
+function addMessage(text, kind) {
   const item = document.createElement("div");
   item.className = `message ${kind}`;
   item.textContent = text;
-  if (sources.length) {
+  conversation.append(item);
+  conversation.scrollTop = conversation.scrollHeight;
+  return item;
+}
+
+function addAssistantMessage(text, { loading = false, sources = [] } = {}) {
+  const row = document.createElement("div");
+  row.className = "assistant-row";
+  const avatar = document.createElement("div");
+  avatar.className = "assistant-avatar" + (loading ? " is-thinking" : "");
+  avatar.setAttribute("aria-label", "BLADE");
+  avatar.innerHTML = '<span></span>';
+  const body = document.createElement("div");
+  body.className = "assistant-body";
+  const label = document.createElement("div");
+  label.className = "assistant-name";
+  label.textContent = "BLADE";
+  const item = document.createElement("div");
+  item.className = "message assistant-message" + (loading ? " loading" : "");
+  item.textContent = text;
+  body.append(label, item);
+  const validSources = sources.filter(source => {
+    try { return source?.uri && ["http:", "https:"].includes(new URL(source.uri).protocol); }
+    catch { return false; }
+  });
+  if (validSources.length) {
+    const section = document.createElement("div");
+    section.className = "sources-section";
+    const heading = document.createElement("div");
+    heading.className = "sources-heading";
+    const google = document.createElement("span");
+    google.className = "google-g";
+    google.textContent = "G";
+    const caption = document.createElement("span");
+    caption.textContent = "Источники · Google Search";
+    heading.append(google, caption);
     const list = document.createElement("div");
     list.className = "source-list";
-    for (const source of sources) {
-      if (!source?.uri || !/^https?:\/\//i.test(source.uri)) continue;
+    for (const source of validSources) {
+      const site = new URL(source.uri);
       const link = document.createElement("a");
       link.className = "source-chip";
       link.href = source.uri;
       link.target = "_blank";
       link.rel = "noopener noreferrer";
-      const site = new URL(source.uri);
       const favicon = document.createElement("img");
       favicon.className = "source-favicon";
       favicon.alt = "";
@@ -34,20 +68,22 @@ function addMessage(text, kind, sources = []) {
       favicon.referrerPolicy = "no-referrer";
       favicon.src = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(site.hostname)}&sz=32`;
       favicon.onerror = () => { favicon.hidden = true; };
-      const label = document.createElement("span");
-      label.className = "source-label";
-      label.textContent = source.title || site.hostname;
+      const title = document.createElement("span");
+      title.className = "source-label";
+      title.textContent = source.title || site.hostname;
       const domain = document.createElement("small");
       domain.className = "source-domain";
       domain.textContent = site.hostname.replace(/^www\\./, "");
-      link.append(favicon, label, domain);
+      link.append(favicon, title, domain);
       list.append(link);
     }
-    if (list.childElementCount) item.append(list);
+    section.append(heading, list);
+    body.append(section);
   }
-  conversation.append(item);
+  row.append(avatar, body);
+  conversation.append(row);
   conversation.scrollTop = conversation.scrollHeight;
-  return item;
+  return { row, item, avatar };
 }
 
 async function submitMessage(text) {
@@ -68,8 +104,7 @@ async function submitMessage(text) {
   busy = true;
   const send = form.querySelector(".send");
   send.disabled = true;
-  const waiting = addMessage("BLADE формирует ответ…", "notice");
-  waiting.classList.add("loading");
+  const waiting = addAssistantMessage("Формирую ответ…", { loading: true });
   try {
     const response = await fetch("/api/chat", {
       method: "POST",
@@ -77,13 +112,14 @@ async function submitMessage(text) {
       body: JSON.stringify({ messages })
     });
     const data = await response.json();
-    waiting.remove();
+    waiting.row.remove();
     if (!response.ok) throw new Error(data.error || "Ошибка запроса.");
     messages.push({ role: "assistant", text: data.reply });
-    addMessage(data.reply, "notice", data.sources || []);
+    addAssistantMessage(data.reply, { sources: data.sources || [] });
   } catch (error) {
-    waiting.classList.remove("loading");
-    waiting.textContent = error.message || "Не удалось связаться с BLADE.";
+    waiting.item.classList.remove("loading");
+    waiting.avatar.classList.remove("is-thinking");
+    waiting.item.textContent = error.message || "Не удалось связаться с BLADE.";
   } finally {
     busy = false;
     send.disabled = false;
