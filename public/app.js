@@ -3,6 +3,7 @@ const input = document.querySelector("#message");
 const conversation = document.querySelector("#conversation");
 const welcome = document.querySelector("#welcome");
 const history = document.querySelector("#history");
+const voicePanel = document.querySelector("#voicePanel");
 let messages = [];
 let busy = false;
 
@@ -65,4 +66,10 @@ input.addEventListener("input", () => {
 document.querySelector("#newChat").addEventListener("click", () => location.reload());
 document.querySelectorAll("[data-prompt]").forEach(button => {
   button.addEventListener("click", () => submitMessage(button.dataset.prompt));
+});
+document.querySelector("#voiceButton").addEventListener("click", () => {
+  voicePanel.hidden = false;
+});
+document.querySelector("#closeVoice").addEventListener("click", () => {
+  voicePanel.hidden = true;
 });
