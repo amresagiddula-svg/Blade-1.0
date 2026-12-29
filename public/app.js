@@ -4,6 +4,9 @@ const conversation = document.querySelector("#conversation");
 const welcome = document.querySelector("#welcome");
 const history = document.querySelector("#history");
 const voicePanel = document.querySelector("#voicePanel");
+const sidebar = document.querySelector(".sidebar");
+const menuToggle = document.querySelector("#menuToggle");
+const backdrop = document.querySelector("#sidebarBackdrop");
 let messages = [];
 let busy = false;
 
@@ -97,6 +100,8 @@ input.addEventListener("input", () => {
   input.style.height = Math.min(input.scrollHeight, 150) + "px";
 });
 document.querySelector("#newChat").addEventListener("click", () => location.reload());
+menuToggle?.addEventListener("click", () => { const open = sidebar.classList.toggle("open"); menuToggle.setAttribute("aria-expanded", String(open)); if (backdrop) backdrop.hidden = !open; });
+backdrop?.addEventListener("click", () => { sidebar.classList.remove("open"); backdrop.hidden = true; menuToggle?.setAttribute("aria-expanded", "false"); });
 document.querySelectorAll("[data-prompt]").forEach(button => {
   button.addEventListener("click", () => submitMessage(button.dataset.prompt));
 });
