@@ -1,6 +1,7 @@
 import express from "express";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { BLADE_IDENTITY } from "./src/config/identity.js";
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -12,6 +13,76 @@ app.use(express.json({ limit: "1mb" }));
 
 app.get("/healthz", (_req, res) => {
   res.status(200).json({ status: "ok", app: "BLADE" });
+});
+
+app.post("/api/chat", async (req, res) => {
+  const messages = req.body?.messages;
+  if (!Array.isArray(messages) || messages.length === 0) {
+    return res.status(400).json({ error: "Добавь сообщение для BLADE." });
+  }
+
+  const keys = [
+    process.env.GEMINI_API_KEY_1,
+    process.env.GEMINI_API_KEY_2,
+    process.env.GEMINI_API_KEY_3,
+    process.env.GEMINI_API_KEY_4,
+    process.env.GEMINI_API_KEY_5,
+    process.env.GEMINI_API_KEY_6,
+    process.env.GEMINI_API_KEY
+  ].filter(Boolean);
+
+  if (keys.length === 0) {
+    return res.status(503).json({ error: "Gemini API key не настроен в Render Environment." });
+  }
+
+  const model = process.env.GEMINI_DEFAULT_MODEL || "gemini-3.8-flash";
+  const contents = messages.slice(-20).map((message) => ({
+    role: message.role === "assistant" ? "model" : "user",
+    parts: [{ text: String(message.text || "").slice(0, 12000) }]
+  })).filter((message) => message.parts[0].text.trim());
+
+  if (contents.length === 0) {
+    return res.status(400).json({ error: "Сообщение пустое." });
+  }
+
+  let lastError = null;
+  for (const key of keys) {
+    try {
+      const response = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-goog-api-key": key
+          },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: BLADE_IDENTITY }] },
+            contents,
+            generationConfig: { maxOutputTokens: 2048 }
+          }),
+          signal: AbortSignal.timeout(45000)
+        }
+      );
+
+      const data = await response.json().catch(() => ({}));
+      if (response.ok) {
+        const answer = data.candidates?.[0]?.content?.parts
+          ?.map((part) => part.text || "")
+          .join("").trim();
+        if (!answer) return res.status(502).json({ error: "Gemini вернул пустой ответ. Попробуй ещё раз." });
+        return res.json({ reply: answer, model });
+      }
+
+      lastError = data.error?.message || `Gemini API error ${response.status}`;
+      if (![401, 403, 429, 500, 502, 503, 504].includes(response.status)) break;
+    } catch (error) {
+      lastError = error.name === "TimeoutError" ? "Превышено время ожидания Gemini." : error.message;
+    }
+  }
+
+  console.error("Gemini request failed:", lastError);
+  return res.status(502).json({ error: "Не удалось получить ответ от Gemini. Проверь API-ключи и модель в Render Environment." });
 });
 
 app.use(express.static(path.join(__dirname, "public")));
