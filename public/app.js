@@ -51,6 +51,7 @@ async function submitMessage(text) {
   const send = form.querySelector(".send");
   send.disabled = true;
   const waiting = addMessage("BLADE формирует ответ…", "notice");
+  waiting.classList.add("loading");
   try {
     const response = await fetch("/api/chat", {
       method: "POST",
@@ -63,6 +64,7 @@ async function submitMessage(text) {
     messages.push({ role: "assistant", text: data.reply });
     addMessage(data.reply, "notice", data.sources || []);
   } catch (error) {
+    waiting.classList.remove("loading");
     waiting.textContent = error.message || "Не удалось связаться с BLADE.";
   } finally {
     busy = false;
