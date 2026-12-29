@@ -7,10 +7,26 @@ const voicePanel = document.querySelector("#voicePanel");
 let messages = [];
 let busy = false;
 
-function addMessage(text, kind) {
+function addMessage(text, kind, sources = []) {
   const item = document.createElement("div");
   item.className = `message ${kind}`;
   item.textContent = text;
+  if (sources.length) {
+    const list = document.createElement("div");
+    list.className = "source-list";
+    for (const source of sources) {
+      if (!source?.uri || !/^https?:\/\//i.test(source.uri)) continue;
+      const link = document.createElement("a");
+      link.className = "source-chip";
+      link.href = source.uri;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>';
+      link.append(document.createTextNode(source.title || "Источник"));
+      list.append(link);
+    }
+    if (list.childElementCount) item.append(list);
+  }
   conversation.append(item);
   conversation.scrollTop = conversation.scrollHeight;
   return item;
@@ -34,7 +50,7 @@ async function submitMessage(text) {
   busy = true;
   const send = form.querySelector(".send");
   send.disabled = true;
-  const waiting = addMessage("BLADE думает…", "notice");
+  const waiting = addMessage("BLADE формирует ответ…", "notice");
   try {
     const response = await fetch("/api/chat", {
       method: "POST",
@@ -45,7 +61,7 @@ async function submitMessage(text) {
     waiting.remove();
     if (!response.ok) throw new Error(data.error || "Ошибка запроса.");
     messages.push({ role: "assistant", text: data.reply });
-    addMessage(data.reply, "notice");
+    addMessage(data.reply, "notice", data.sources || []);
   } catch (error) {
     waiting.textContent = error.message || "Не удалось связаться с BLADE.";
   } finally {
