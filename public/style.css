@@ -74,3 +74,11 @@
 @keyframes avatarOrbit{to{transform:rotate(360deg)}}
 @media(max-width:700px){.assistant-row{gap:9px;margin:14px 0;max-width:100%}.assistant-avatar{flex-basis:30px;width:30px;height:30px;margin-top:21px}.assistant-name{font-size:10px}.assistant-message{font-size:16px;line-height:1.6;padding:14px 15px}.sources-heading{font-size:11px}.source-chip{max-width:100%}}
 @media(prefers-reduced-motion:reduce){.assistant-row,.assistant-avatar:before,.assistant-avatar.is-thinking,.assistant-message.loading:before,.assistant-message.loading:after{animation:none!important}}
+
+
+/* BLADE model picker */
+.model-meta{display:block;min-width:0}
+.model-meta b{display:block;font-size:8px;font-weight:700;letter-spacing:.08em;color:#8e879c;margin-bottom:3px}
+.model-select{display:block;width:150px;max-width:150px;padding:1px 0;border:0;outline:0;background:transparent;color:#eee8f7;font:600 10px "DM Sans",sans-serif;cursor:pointer;appearance:none;-webkit-appearance:none}
+.model-select option{background:#171222;color:#eee8f7}
+@media(max-width:520px){.model-pill{gap:7px;padding:6px 8px}.model-select{width:128px;max-width:128px;font-size:9px}.model-gem{width:25px;height:25px}}
