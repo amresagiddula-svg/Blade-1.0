@@ -59,6 +59,7 @@ app.post("/api/chat", async (req, res) => {
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: BLADE_IDENTITY }] },
             contents,
+            tools: [{ google_search: {} }],
             generationConfig: { maxOutputTokens: 2048 }
           }),
           signal: AbortSignal.timeout(45000)
@@ -71,7 +72,12 @@ app.post("/api/chat", async (req, res) => {
           ?.map((part) => part.text || "")
           .join("").trim();
         if (!answer) return res.status(502).json({ error: "Gemini вернул пустой ответ. Попробуй ещё раз." });
-        return res.json({ reply: answer, model });
+        const chunks = data.candidates?.[0]?.groundingMetadata?.groundingChunks || [];
+        const sources = chunks.map((chunk) => chunk.web).filter((web) => web?.uri).map((web) => ({
+          title: String(web.title || "Источник").slice(0, 160),
+          uri: web.uri
+        }));
+        return res.json({ reply: answer, model, sources });
       }
 
       lastError = data.error?.message || `Gemini API error ${response.status}`;
