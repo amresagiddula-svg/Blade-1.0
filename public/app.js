@@ -112,10 +112,11 @@ async function submitMessage(text) {
       body: JSON.stringify({ messages })
     });
     const data = await response.json();
-    waiting.row.remove();
     if (!response.ok) throw new Error(data.error || "Ошибка запроса.");
+    if (typeof data.reply !== "string" || !data.reply.trim()) throw new Error("BLADE получил пустой ответ. Попробуй ещё раз.");
     messages.push({ role: "assistant", text: data.reply });
     addAssistantMessage(data.reply, { sources: data.sources || [] });
+    waiting.row.remove();
   } catch (error) {
     waiting.item.classList.remove("loading");
     waiting.avatar.classList.remove("is-thinking");
