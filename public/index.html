@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#090711" />
+  <title>BLADE — AI Chat</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <main class="shell">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-mark">B</span><span>BLADE</span></div>
+      <button class="new-chat" id="newChat">＋ Новый чат</button>
+      <p class="side-label">ТВОИ ЧАТЫ</p>
+      <div class="history" id="history"><span class="history-empty">История появится здесь</span></div>
+      <div class="sidebar-bottom"><span class="status-dot"></span> BLADE готов к запуску</div>
+    </aside>
+    <section class="main">
+      <header class="topbar"><span class="mobile-brand">BLADE</span><span class="model">Gemini <span>▾</span></span><button class="profile" title="Профиль">●</button></header>
+      <div class="conversation" id="conversation">
+        <div class="welcome" id="welcome">
+          <div class="orb"><span></span></div>
+          <p class="eyebrow">ТВОЙ ИИ-ПОМОЩНИК</p>
+          <h1>Привет. Я <em>BLADE</em>.</h1>
+          <p class="sub">Чем займёмся сегодня?</p>
+          <div class="suggestions">
+            <button data-prompt="Помоги написать код на JavaScript">⌘ Написать код</button>
+            <button data-prompt="Объясни сложную тему простыми словами">✧ Объяснить тему</button>
+            <button data-prompt="Придумай идею для проекта">↗ Придумать идею</button>
+          </div>
+        </div>
+      </div>
+      <form class="composer" id="chatForm">
+        <textarea id="message" rows="1" placeholder="Напиши сообщение BLADE..." aria-label="Сообщение"></textarea>
+        <div class="composer-bottom"><span class="hint">BLADE может ошибаться — проверяй важную информацию.</span><button class="send" type="submit" aria-label="Отправить">↑</button></div>
+      </form>
+      <p class="footer-note">BLADE · ТВОЁ ПРОСТРАНСТВО ДЛЯ ИДЕЙ</p>
+    </section>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>
