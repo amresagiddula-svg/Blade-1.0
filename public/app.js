@@ -7,8 +7,31 @@ const voicePanel = document.querySelector("#voicePanel");
 const sidebar = document.querySelector(".sidebar");
 const menuToggle = document.querySelector("#menuToggle");
 const backdrop = document.querySelector("#sidebarBackdrop");
+const modelSelect = document.querySelector("#modelSelect");
 let messages = [];
 let busy = false;
+
+async function loadModels() {
+  if (!modelSelect) return;
+  try {
+    const response = await fetch("/api/models");
+    if (!response.ok) return;
+    const data = await response.json();
+    if (!Array.isArray(data.models) || data.models.length === 0) return;
+    modelSelect.replaceChildren();
+    for (const model of data.models) {
+      const option = document.createElement("option");
+      option.value = model.id;
+      option.textContent = model.name;
+      modelSelect.append(option);
+    }
+    modelSelect.value = data.defaultModel || data.models[0].id;
+  } catch {
+    // Keep the built-in options if the model list endpoint is unavailable.
+  }
+}
+
+loadModels();
 
 function addMessage(text, kind) {
   const item = document.createElement("div");
@@ -109,7 +132,7 @@ async function submitMessage(text) {
     const response = await fetch("/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ messages })
+      body: JSON.stringify({ messages, model: modelSelect?.value || "gemini-3.8-flash" })
     });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || "Ошибка запроса.");
