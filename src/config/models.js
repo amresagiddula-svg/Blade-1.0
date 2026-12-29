@@ -3,14 +3,24 @@
 
 export const GEMINI_MODELS = Object.freeze([
   {
+    id: "gemini-helium",
+    name: "Gemini Helium",
+    description: "Fast model for coding and agent workflows",
+  },
+  {
     id: "gemini-3.8-flash",
     name: "Gemini 3.8 Flash",
     description: "Main model for everyday chat",
   },
   {
+    id: "gemini-3.6-flash",
+    name: "Gemini 3.6 Flash",
+    description: "Multistep reasoning and multimodal tasks",
+  },
+  {
     id: "gemini-3.5-flash-lite",
     name: "Gemini 3.5 Flash-Lite",
-    description: "Lightweight fallback model",
+    description: "Lightweight model for fast responses",
   },
 ]);
 
