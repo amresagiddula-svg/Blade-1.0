@@ -52,3 +52,25 @@
   .message{font-size:16px}
 }
 @media(prefers-reduced-motion:reduce){.sidebar{transition:none}}
+
+/* BLADE identity beside every assistant response */
+.assistant-row{display:flex;align-items:flex-start;gap:12px;width:100%;max-width:780px;margin:18px auto;animation:assistantIn .35s ease both}
+.assistant-avatar{position:relative;flex:0 0 34px;width:34px;height:34px;margin-top:23px;border-radius:50%;background:radial-gradient(circle at 34% 27%,#f4e3ff 0%,#c18bff 17%,#8b4de6 42%,#32145f 76%);box-shadow:0 0 16px #a35dff75,0 0 35px #7136d733,inset -4px -5px 10px #120720aa;display:grid;place-items:center}
+.assistant-avatar:before{content:"";position:absolute;inset:-4px;border:1px solid #b98aff50;border-radius:50%;animation:avatarOrbit 4s linear infinite}
+.assistant-avatar span{width:12px;height:12px;border-radius:50%;background:#fff;filter:blur(6px);box-shadow:0 0 12px #fff}
+.assistant-avatar.is-thinking{animation:assistantPulse 1.2s ease-in-out infinite}
+.assistant-body{flex:1;min-width:0}
+.assistant-name{margin:0 0 5px 3px;color:#c6a2f3;font-size:10px;font-weight:800;letter-spacing:1.5px}
+.assistant-message{width:100%;max-width:none;margin:0;padding:13px 16px;color:#eee8f7;background:linear-gradient(145deg,#21182eaa,#120e1dcc);border:1px solid #b58aff25;border-radius:5px 15px 15px 15px;white-space:pre-wrap;overflow-wrap:anywhere}
+.assistant-message.loading{display:flex;align-items:center;gap:10px;color:#bca6d8}
+.assistant-message.loading:before{content:"";width:13px;height:13px;flex:0 0 13px;border:2px solid #684b8a;border-top-color:#e2caff;border-right-color:#b68aff;border-radius:50%;animation:thinking .8s linear infinite}
+.assistant-message.loading:after{content:"";width:4px;height:4px;border-radius:50%;background:#c9a4ff;box-shadow:8px 0 #a879ff,16px 0 #8052c9;animation:dots 1s ease-in-out infinite alternate}
+.sources-section{margin:11px 0 0 2px}
+.sources-heading{display:flex;align-items:center;gap:7px;margin-bottom:8px;color:#a99abf;font-size:10px;font-weight:600}
+.google-g{display:grid;place-items:center;width:19px;height:19px;border-radius:6px;background:#fff;color:#4285f4;font-size:13px;font-weight:800;font-family:Arial,sans-serif}
+.source-list{display:flex;flex-wrap:wrap;gap:7px}
+@keyframes assistantIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@keyframes assistantPulse{50%{transform:scale(1.1);box-shadow:0 0 24px #b67affbb,0 0 48px #7136d766}}
+@keyframes avatarOrbit{to{transform:rotate(360deg)}}
+@media(max-width:700px){.assistant-row{gap:9px;margin:14px 0;max-width:100%}.assistant-avatar{flex-basis:30px;width:30px;height:30px;margin-top:21px}.assistant-name{font-size:10px}.assistant-message{font-size:16px;line-height:1.6;padding:14px 15px}.sources-heading{font-size:11px}.source-chip{max-width:100%}}
+@media(prefers-reduced-motion:reduce){.assistant-row,.assistant-avatar:before,.assistant-avatar.is-thinking,.assistant-message.loading:before,.assistant-message.loading:after{animation:none!important}}
