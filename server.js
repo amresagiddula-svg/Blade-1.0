@@ -2,6 +2,7 @@ import express from "express";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { BLADE_IDENTITY } from "./src/config/identity.js";
+import { DEFAULT_MODEL, GEMINI_MODELS, isAllowedGeminiModel } from "./src/config/models.js";
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -13,6 +14,14 @@ app.use(express.json({ limit: "1mb" }));
 
 app.get("/healthz", (_req, res) => {
   res.status(200).json({ status: "ok", app: "BLADE" });
+});
+
+const FALLBACK_MODEL = isAllowedGeminiModel(DEFAULT_MODEL)
+  ? DEFAULT_MODEL
+  : "gemini-3.8-flash";
+
+app.get("/api/models", (_req, res) => {
+  res.json({ models: GEMINI_MODELS, defaultModel: FALLBACK_MODEL });
 });
 
 app.post("/api/chat", async (req, res) => {
@@ -35,7 +44,11 @@ app.post("/api/chat", async (req, res) => {
     return res.status(503).json({ error: "Gemini API key не настроен в Render Environment." });
   }
 
-  const model = process.env.GEMINI_DEFAULT_MODEL || "gemini-3.8-flash";
+  const requestedModel = req.body?.model;
+  if (requestedModel && !isAllowedGeminiModel(requestedModel)) {
+    return res.status(400).json({ error: "Выбрана неизвестная модель Gemini." });
+  }
+  const model = requestedModel || FALLBACK_MODEL;
   const contents = messages.slice(-20).map((message) => ({
     role: message.role === "assistant" ? "model" : "user",
     parts: [{ text: String(message.text || "").slice(0, 12000) }]
@@ -92,8 +105,6 @@ app.post("/api/chat", async (req, res) => {
     return res.status(502).json({ error: detail });
   }
 
-  console.error("Gemini request failed:", lastError);
-  return res.status(502).json({ error: "Не удалось получить ответ от Gemini. Проверь API-ключи и модель в Render Environment." });
 });
 
 app.use(express.static(path.join(__dirname, "public")));
