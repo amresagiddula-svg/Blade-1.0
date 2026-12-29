@@ -1,46 +1,26 @@
-// Central model catalogue for BLADE.
-// API keys must stay on the server and must never be committed to GitHub.
+// Server-side Gemini model registry for BLADE.
+// Never expose API keys to browser code.
 
-export const GEMINI_MODELS = [
-  {
-    id: "gemini-4-hydrogen",
-    name: "Gemini 4 Hydrogen",
-    description: "Fast everyday chat",
-    tier: "standard",
-  },
-  {
-    id: "gemini-4-neon",
-    name: "Gemini 4 Neon",
-    description: "Advanced reasoning",
-    tier: "frontier",
-  },
-  {
-    id: "gemini-4-carbon",
-    name: "Gemini 4 Carbon",
-    description: "Deep reasoning and complex tasks",
-    tier: "frontier",
-  },
+export const GEMINI_MODELS = Object.freeze([
   {
     id: "gemini-3.8-flash",
     name: "Gemini 3.8 Flash",
-    description: "Fallback model",
-    tier: "standard",
+    description: "Main model for everyday chat",
   },
   {
     id: "gemini-3.5-flash-lite",
     name: "Gemini 3.5 Flash-Lite",
-    description: "Lightweight fallback",
-    tier: "standard",
+    description: "Lightweight fallback model",
   },
-];
+]);
 
 export const DEFAULT_MODEL =
-  process.env.GEMINI_DEFAULT_MODEL || "gemini-4-hydrogen";
+  process.env.GEMINI_DEFAULT_MODEL || "gemini-3.8-flash";
 
-export function getModelById(modelId) {
+export function getGeminiModel(modelId) {
   return GEMINI_MODELS.find((model) => model.id === modelId) ?? null;
 }
 
-export function isSupportedModel(modelId) {
+export function isAllowedGeminiModel(modelId) {
   return GEMINI_MODELS.some((model) => model.id === modelId);
 }
