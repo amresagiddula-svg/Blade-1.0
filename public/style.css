@@ -23,3 +23,9 @@
 @keyframes bladeThinking{to{transform:rotate(360deg)}}
 @keyframes bladeDots{from{opacity:.35;transform:translateX(0)}to{opacity:1;transform:translateX(3px)}}
 @media(prefers-reduced-motion:reduce){.message.loading::before,.message.loading::after{animation:none!important}}
+
+/* Website favicons and domains in grounded search sources */
+.source-chip{gap:7px;max-width:100%}
+.source-favicon{width:16px;height:16px;flex:0 0 16px;object-fit:contain;border-radius:4px;background:#fff;padding:1px}
+.source-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.source-domain{color:#8e829f;font-size:10px;white-space:nowrap}
