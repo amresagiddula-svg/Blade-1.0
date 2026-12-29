@@ -21,8 +21,23 @@ function addMessage(text, kind, sources = []) {
       link.href = source.uri;
       link.target = "_blank";
       link.rel = "noopener noreferrer";
-      link.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>';
-      link.append(document.createTextNode(source.title || "Источник"));
+      const site = new URL(source.uri);
+      const favicon = document.createElement("img");
+      favicon.className = "source-favicon";
+      favicon.alt = "";
+      favicon.width = 16;
+      favicon.height = 16;
+      favicon.loading = "lazy";
+      favicon.referrerPolicy = "no-referrer";
+      favicon.src = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(site.hostname)}&sz=32`;
+      favicon.onerror = () => { favicon.hidden = true; };
+      const label = document.createElement("span");
+      label.className = "source-label";
+      label.textContent = source.title || site.hostname;
+      const domain = document.createElement("small");
+      domain.className = "source-domain";
+      domain.textContent = site.hostname.replace(/^www\\./, "");
+      link.append(favicon, label, domain);
       list.append(link);
     }
     if (list.childElementCount) item.append(list);
