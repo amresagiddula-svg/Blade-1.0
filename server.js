@@ -45,46 +45,51 @@ app.post("/api/chat", async (req, res) => {
     return res.status(400).json({ error: "Сообщение пустое." });
   }
 
-  let lastError = null;
-  for (const key of keys) {
-    try {
-      const response = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "x-goog-api-key": key
-          },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: BLADE_IDENTITY }] },
-            contents,
-            tools: [{ google_search: {} }],
-            generationConfig: { maxOutputTokens: 2048 }
-          }),
-          signal: AbortSignal.timeout(45000)
-        }
-      );
+  // Round-robin: use exactly one configured key per request.
+  const keyIndex = app.locals.geminiKeyIndex || 0;
+  const key = keys[keyIndex % keys.length];
+  app.locals.geminiKeyIndex = (keyIndex + 1) % keys.length;
 
-      const data = await response.json().catch(() => ({}));
-      if (response.ok) {
-        const answer = data.candidates?.[0]?.content?.parts
-          ?.map((part) => part.text || "")
-          .join("").trim();
-        if (!answer) return res.status(502).json({ error: "Gemini вернул пустой ответ. Попробуй ещё раз." });
-        const chunks = data.candidates?.[0]?.groundingMetadata?.groundingChunks || [];
-        const sources = chunks.map((chunk) => chunk.web).filter((web) => web?.uri).map((web) => ({
-          title: String(web.title || "Источник").slice(0, 160),
-          uri: web.uri
-        }));
-        return res.json({ reply: answer, model, sources });
+  try {
+    const response = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": key
+        },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: BLADE_IDENTITY }] },
+          contents,
+          tools: [{ google_search: {} }],
+          generationConfig: { maxOutputTokens: 2048 }
+        }),
+        signal: AbortSignal.timeout(45000)
       }
+    );
 
-      lastError = data.error?.message || `Gemini API error ${response.status}`;
-      if (![401, 403, 429, 500, 502, 503, 504].includes(response.status)) break;
-    } catch (error) {
-      lastError = error.name === "TimeoutError" ? "Превышено время ожидания Gemini." : error.message;
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const detail = data.error?.message || `Gemini API error ${response.status}`;
+      console.error(`Gemini key slot ${keyIndex % keys.length + 1} failed (${response.status}):`, detail);
+      return res.status(502).json({ error: detail });
     }
+
+    const answer = data.candidates?.[0]?.content?.parts
+      ?.map((part) => part.text || "")
+      .join("").trim();
+    if (!answer) return res.status(502).json({ error: "Gemini вернул пустой ответ. Попробуй ещё раз." });
+    const chunks = data.candidates?.[0]?.groundingMetadata?.groundingChunks || [];
+    const sources = chunks.map((chunk) => chunk.web).filter((web) => web?.uri).map((web) => ({
+      title: String(web.title || "Источник").slice(0, 160),
+      uri: web.uri
+    }));
+    return res.json({ reply: answer, model, sources });
+  } catch (error) {
+    const detail = error.name === "TimeoutError" ? "Превышено время ожидания Gemini." : error.message;
+    console.error(`Gemini key slot ${keyIndex % keys.length + 1} request failed:`, detail);
+    return res.status(502).json({ error: detail });
   }
 
   console.error("Gemini request failed:", lastError);
